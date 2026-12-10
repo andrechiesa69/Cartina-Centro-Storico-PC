@@ -19,13 +19,28 @@
 window.CONFIG = {
   mappaImmagine: 'Piacenza_mappa_trasparente.png',
   mappaPixel: [2240, 1570],     // dimensioni originali della mappa (per "pos")
-  targetMind: 'targets.mind',
+  targetMind: 'targets.mind?v=6', // cambia il numero quando aggiorni il file
+  // targets.mind contiene QUATTRO target, una pagina alla volta (ogni pagina è piatta,
+  // quindi si aggancia meglio di tutta la doppia pagina, piegata al centro):
+  //   0-1 = pagina sinistra e destra ricavate dal PDF originale (nitide)
+  //   2-3 = pagina sinistra e destra ricavate dalla foto della brochure
+  // Basta riconoscerne uno. box = [x, y, larghezza, altezza] in pixel della foto
+  // della doppia pagina (490 x 432), nello stesso ordine in cui sono in targets.mind.
+  targetPixel: [490, 432],
+  targets: [
+    { box: [0, 0, 240, 432] },   // pagina sinistra (PDF)
+    { box: [240, 0, 250, 432] }, // pagina destra (PDF)
+    { box: [0, 0, 240, 432] },   // pagina sinistra (foto)
+    { box: [240, 0, 250, 432] }  // pagina destra (foto)
+  ],
+  risoluzioneFotocamera: [1280, 720], // più dettagli = aggancio migliore (telefoni molto vecchi: [640, 480])
   larghezzaMappa: 1.031,        // larghezza mappa in AR (1 = larghezza della pagina inquadrata)
   spostamentoMappa: [0.074, -0.014], // [x, y]: così combacia con la mappa stampata
   opacitaVelo: 0.5,             // velo nero sotto la mappa (0 = invisibile, 1 = nero pieno)
   grandezzaModelli: 0.24,       // ingombro dei modelli 3D rispetto alla mappa
   inclinazioneModelli: 35,      // gradi: quanto i modelli si inclinano verso il telefono (0 = dritti)
-  tenutaDopoPerdita: 1.5,       // secondi in cui la mappa resta visibile se la cartina si perde un attimo
+  tenutaDopoPerdita: 2,         // secondi in cui la mappa resta visibile se la cartina si perde un attimo
+  tenutaConGiroscopio: 5,       // idem, quando il giroscopio è attivo (la mappa resta ferma sul tavolo)
   stabilita: 1.5,               // 1 = normale, 2 = più ferma (ma segue un po' più lentamente)
   usaGiroscopio: true,          // usa il sensore di movimento del telefono per stabilizzare
   ritardoGiroscopio: 0.05,      // secondi: allinea il giroscopio al ritardo del video

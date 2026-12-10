@@ -25,7 +25,12 @@ window.CONFIG = {
   opacitaVelo: 0.5,             // velo nero sotto la mappa (0 = invisibile, 1 = nero pieno)
   grandezzaModelli: 0.24,       // ingombro dei modelli 3D rispetto alla mappa
   inclinazioneModelli: 35,      // gradi: quanto i modelli si inclinano verso il telefono (0 = dritti)
-  tenutaDopoPerdita: 1.2,       // secondi in cui la mappa resta visibile se la cartina si perde un attimo
+  tenutaDopoPerdita: 1.5,       // secondi in cui la mappa resta visibile se la cartina si perde un attimo
+  stabilita: 1.5,               // 1 = normale, 2 = più ferma (ma segue un po' più lentamente)
+  usaGiroscopio: true,          // usa il sensore di movimento del telefono per stabilizzare
+  ritardoGiroscopio: 0.05,      // secondi: allinea il giroscopio al ritardo del video
+  scattiDaIgnorare: 4,          // fotogrammi "strani" consecutivi da ignorare prima di seguirli
+  luceModelli: 1.0,             // luminosità dei modelli 3D (1 = normale, 1.3 = più chiari)
   zoomMin: 0.7,
   zoomMax: 4
 };

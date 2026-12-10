@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#061a1a">
+  <title>Piacenza AR</title>
+  <link rel="icon" href="data:,">
+  <style>
+/* ===== Piacenza AR — stile "dark liquid glass" ===== */
+:root {
+  --teal: #3fe0c5;
+  --teal-soft: rgba(63, 224, 197, .35);
+  --glass: rgba(10, 40, 40, .55);
+  --glass-solid: rgba(8, 32, 32, .92);
+  --line: rgba(150, 255, 235, .22);
+  --text: #eafffb;
+  --item: 56px;               /* larghezza di ogni numero nella barra */
+  --safe-b: 0px;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; padding: 0; width: 100%; height: 100%;
+  overflow: hidden; background: #000; color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  -webkit-user-select: none; user-select: none;
+  -webkit-touch-callout: none;
+  overscroll-behavior: none;
+}
+button { font-family: inherit; cursor: pointer; }
+.hidden { display: none !important; }
+
+#ar { position: fixed; top: 0; left: 0; right: 0; bottom: 0; overflow: hidden; touch-action: none; }
+#ar video { object-fit: cover; }
+
+/* ---- vetro: con fallback per browser senza backdrop-filter ---- */
+.glass {
+  background: var(--glass-solid);
+  border: 1px solid var(--line);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .08);
+}
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .glass {
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    backdrop-filter: blur(18px) saturate(160%);
+  }
+}
+
+.btn {
+  border: 1px solid rgba(160, 255, 238, .55);
+  background: linear-gradient(180deg, rgba(63, 224, 197, .35), rgba(20, 110, 100, .45));
+  color: #fff; font-weight: 700; letter-spacing: .12em; font-size: 13px;
+  padding: 11px 20px; border-radius: 999px;
+  box-shadow: 0 0 18px var(--teal-soft), inset 0 1px 0 rgba(255, 255, 255, .25);
+  -webkit-transition: -webkit-transform .15s; transition: transform .15s;
+}
+.btn:active { -webkit-transform: scale(.94); transform: scale(.94); }
+
+/* ===== Splash ===== */
+#splash {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 50;
+  display: -webkit-box; display: -webkit-flex; display: flex;
+  -webkit-box-align: center; -webkit-align-items: center; align-items: center;
+  -webkit-box-pack: center; -webkit-justify-content: center; justify-content: center;
+  background: radial-gradient(circle at 50% 40%, #0d3a38 0%, #041414 70%);
+  -webkit-transition: opacity .5s; transition: opacity .5s;
+}
+#splash.fade { opacity: 0; pointer-events: none; }
+.splash-box { text-align: center; padding: 24px; }
+.logo { font-size: 28px; font-weight: 800; letter-spacing: .18em; margin-bottom: 18px; }
+.logo span { color: var(--teal); text-shadow: 0 0 14px var(--teal-soft); }
+#splash-msg { font-size: 15px; opacity: .85; margin-bottom: 22px; line-height: 1.4; max-width: 300px; }
+.loader {
+  width: 38px; height: 38px; margin: 0 auto; border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, .15); border-top-color: var(--teal);
+  -webkit-animation: spin 1s linear infinite; animation: spin 1s linear infinite;
+}
+@-webkit-keyframes spin { to { -webkit-transform: rotate(360deg); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ===== Mirino di scansione ===== */
+#scanner {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 10; pointer-events: none;
+  display: -webkit-box; display: -webkit-flex; display: flex;
+  -webkit-box-orient: vertical; -webkit-flex-direction: column; flex-direction: column;
+  -webkit-box-align: center; -webkit-align-items: center; align-items: center;
+  -webkit-box-pack: center; -webkit-justify-content: center; justify-content: center;
+}
+#scanner .frame { position: relative; width: 64vw; height: 64vw; max-width: 300px; max-height: 300px; }
+#scanner .c { position: absolute; width: 34px; height: 34px; border: 0 solid #fff; border-radius: 3px;
+  -webkit-filter: drop-shadow(0 0 4px rgba(0,0,0,.5)); filter: drop-shadow(0 0 4px rgba(0,0,0,.5)); }
+#scanner .tl { top: 0; left: 0; border-top-width: 4px; border-left-width: 4px; border-top-left-radius: 10px; }
+#scanner .tr { top: 0; right: 0; border-top-width: 4px; border-right-width: 4px; border-top-right-radius: 10px; }
+#scanner .bl { bottom: 0; left: 0; border-bottom-width: 4px; border-left-width: 4px; border-bottom-left-radius: 10px; }
+#scanner .br { bottom: 0; right: 0; border-bottom-width: 4px; border-right-width: 4px; border-bottom-right-radius: 10px; }
+#scanner .laser {
+  position: absolute; left: 8%; right: 8%; top: 6%; height: 2px; border-radius: 2px;
+  background: linear-gradient(90deg, rgba(255,255,255,0), #fff 20%, #fff 80%, rgba(255,255,255,0));
+  box-shadow: 0 0 10px #fff, 0 0 22px var(--teal);
+  -webkit-animation: laser 2.2s ease-in-out infinite alternate; animation: laser 2.2s ease-in-out infinite alternate;
+}
+@-webkit-keyframes laser { from { top: 6%; } to { top: 94%; } }
+@keyframes laser { from { top: 6%; } to { top: 94%; } }
+#scanner p {
+  margin-top: 26px; font-size: 15px; font-weight: 600; letter-spacing: .06em;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, .8);
+}
+
+/* ===== Dock: barra numeri + bolla ===== */
+#dock {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+  padding: 0 14px 18px; padding-bottom: calc(18px + var(--safe-b));
+  -webkit-animation: dockIn .55s cubic-bezier(.2, 1.4, .4, 1) both; animation: dockIn .55s cubic-bezier(.2, 1.4, .4, 1) both;
+}
+@-webkit-keyframes dockIn { from { opacity: 0; -webkit-transform: translateY(60px); } to { opacity: 1; -webkit-transform: none; } }
+@keyframes dockIn { from { opacity: 0; transform: translateY(60px); } to { opacity: 1; transform: none; } }
+
+.bar {
+  position: relative; height: 66px; border-radius: 33px; max-width: 520px; margin: 0 auto; overflow: hidden;
+}
+.scroller {
+  position: relative; z-index: 2; height: 100%;
+  display: -webkit-box; display: -webkit-flex; display: flex;
+  -webkit-box-align: center; -webkit-align-items: center; align-items: center;
+  overflow-x: scroll; overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  -webkit-scroll-snap-type: x mandatory; scroll-snap-type: x mandatory;
+  scrollbar-width: none; touch-action: pan-x;
+}
+.scroller::-webkit-scrollbar { display: none; }
+.scroller .pad { -webkit-flex: 0 0 auto; flex: 0 0 auto; height: 1px; }
+.scroller .num {
+  -webkit-flex: 0 0 var(--item); flex: 0 0 var(--item); width: var(--item);
+  height: 100%; line-height: 66px; text-align: center;
+  font-size: 20px; font-weight: 600; color: rgba(234, 255, 251, .55);
+  scroll-snap-align: center; -webkit-scroll-snap-align: center;
+  will-change: transform;
+}
+.scroller .num.sel { color: #fff; text-shadow: 0 0 10px var(--teal); }
+.scroller .num.has-model:after {
+  content: ''; position: absolute; width: 4px; height: 4px; margin-left: -2px; margin-top: 48px;
+  left: 50%; border-radius: 50%; background: var(--teal); opacity: .7;
+}
+.scroller .num { position: relative; }
+
+/* lente centrale (dark neon lens) */
+.lens {
+  position: absolute; z-index: 1; top: 7px; bottom: 7px; left: 50%;
+  width: 70px; margin-left: -35px; border-radius: 26px;
+  background: radial-gradient(ellipse at 50% 30%, rgba(120, 255, 230, .35), rgba(20, 110, 100, .25) 60%, rgba(10, 60, 60, .15));
+  border: 1px solid rgba(170, 255, 240, .55);
+  box-shadow: 0 0 18px rgba(63, 224, 197, .45), inset 0 1px 0 rgba(255, 255, 255, .35), inset 0 -6px 14px rgba(0, 0, 0, .25);
+  pointer-events: none;
+}
+.bar .dot {
+  position: absolute; z-index: 3; bottom: 6px; left: 50%; width: 5px; height: 5px; margin-left: -2.5px;
+  border-radius: 50%; background: var(--teal); box-shadow: 0 0 8px var(--teal); pointer-events: none;
+}
+/* bordi sfumati della barra */
+.bar:before, .bar:after {
+  content: ''; position: absolute; top: 0; bottom: 0; width: 46px; z-index: 3; pointer-events: none;
+}
+.bar:before { left: 0; background: linear-gradient(90deg, rgba(6, 26, 26, .9), rgba(6, 26, 26, 0)); }
+.bar:after { right: 0; background: linear-gradient(270deg, rgba(6, 26, 26, .9), rgba(6, 26, 26, 0)); }
+
+/* bolla con nome + pulsante: entra con rimbalzo */
+#bubble {
+  text-align: center; margin-bottom: 12px; height: 0; position: relative;
+}
+.bubble-inner {
+  position: absolute; left: 50%; bottom: 0; width: 290px; margin-left: -145px;
+  padding: 14px 16px 14px; border-radius: 26px; text-align: center;
+  opacity: 0; -webkit-transform: translateY(26px) scale(.5); transform: translateY(26px) scale(.5);
+  -webkit-transition: opacity .18s, -webkit-transform .18s; transition: opacity .18s, transform .18s;
+  pointer-events: none;
+}
+.bubble-inner:after { /* piccola punta verso la lente */
+  content: ''; position: absolute; left: 50%; bottom: -7px; width: 14px; height: 14px; margin-left: -7px;
+  background: inherit; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  -webkit-transform: rotate(45deg); transform: rotate(45deg);
+}
+#bubble.show .bubble-inner {
+  opacity: 1; pointer-events: auto; -webkit-transform: none; transform: none;
+  -webkit-animation: bounceIn .62s cubic-bezier(.28, .84, .42, 1) both; animation: bounceIn .62s cubic-bezier(.28, .84, .42, 1) both;
+}
+@-webkit-keyframes bounceIn {
+  0% { opacity: 0; -webkit-transform: translateY(30px) scale(.4); }
+  45% { opacity: 1; -webkit-transform: translateY(-12px) scale(1.06); }
+  65% { -webkit-transform: translateY(4px) scale(.97); }
+  82% { -webkit-transform: translateY(-3px) scale(1.01); }
+  100% { -webkit-transform: none; }
+}
+@keyframes bounceIn {
+  0% { opacity: 0; transform: translateY(30px) scale(.4); }
+  45% { opacity: 1; transform: translateY(-12px) scale(1.06); }
+  65% { transform: translateY(4px) scale(.97); }
+  82% { transform: translateY(-3px) scale(1.01); }
+  100% { transform: none; }
+}
+.bubble-name { font-size: 17px; font-weight: 700; margin-bottom: 11px; line-height: 1.25; }
+#bubble-btn.off { opacity: .55; }
+
+/* ===== HUD sopra il modello ===== */
+#hud {
+  position: fixed; left: 0; top: 0; z-index: 15; will-change: transform;
+  -webkit-transform: translate(-9999px, 0); transform: translate(-9999px, 0);
+}
+.hud-pill {
+  position: relative; left: -50%;
+  display: -webkit-box; display: -webkit-flex; display: flex;
+  -webkit-box-align: center; -webkit-align-items: center; align-items: center;
+  padding: 5px; border-radius: 999px; white-space: nowrap;
+  -webkit-animation: popIn .5s cubic-bezier(.2, 1.5, .4, 1) both; animation: popIn .5s cubic-bezier(.2, 1.5, .4, 1) both;
+}
+@-webkit-keyframes popIn { from { opacity: 0; -webkit-transform: scale(.3) translateY(20px); } to { opacity: 1; -webkit-transform: none; } }
+@keyframes popIn { from { opacity: 0; transform: scale(.3) translateY(20px); } to { opacity: 1; transform: none; } }
+.hud-num, .hud-info, .panel-num {
+  width: 34px; height: 34px; border-radius: 50%; text-align: center; line-height: 34px;
+  font-weight: 800; font-size: 15px; color: #fff; -webkit-flex: 0 0 34px; flex: 0 0 34px;
+}
+.hud-num, .panel-num { background: linear-gradient(180deg, #3fe0c5, #13897a); box-shadow: 0 0 12px var(--teal-soft); }
+.hud-name { padding: 0 12px; font-size: 14px; font-weight: 700; max-width: 52vw; overflow: hidden; text-overflow: ellipsis; }
+.hud-info {
+  border: 1.5px solid rgba(255, 255, 255, .85); background: rgba(255, 255, 255, .08);
+  font-family: Georgia, "Times New Roman", serif; font-style: italic; font-size: 18px; padding: 0;
+}
+.hud-info.on { background: #fff; color: #0b3a36; }
+.hud-close {
+  position: absolute; top: -14px; right: 50%; margin-right: -14px;
+  width: 28px; height: 28px; border-radius: 50%; padding: 0; line-height: 25px;
+  border: 1px solid rgba(255, 255, 255, .6); background: rgba(10, 30, 30, .85); color: #fff; font-size: 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .4);
+}
+
+/* ===== Pannello informazioni ===== */
+#panel {
+  position: fixed; z-index: 30; left: 10px; right: 10px; bottom: 10px; bottom: calc(10px + var(--safe-b));
+  max-width: 560px; margin: 0 auto; max-height: 62%; border-radius: 26px;
+  display: -webkit-box; display: -webkit-flex; display: flex;
+  -webkit-box-orient: vertical; -webkit-flex-direction: column; flex-direction: column;
+  -webkit-transform: translateY(115%); transform: translateY(115%);
+  -webkit-transition: -webkit-transform .45s cubic-bezier(.2, 1.15, .35, 1); transition: transform .45s cubic-bezier(.2, 1.15, .35, 1);
+}
+#panel.open { -webkit-transform: none; transform: none; }
+.panel-grip { width: 40px; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, .35); margin: 9px auto 4px; }
+.panel-head {
+  display: -webkit-box; display: -webkit-flex; display: flex;
+  -webkit-box-align: center; -webkit-align-items: center; align-items: center;
+  padding: 6px 18px 10px; border-bottom: 1px solid var(--line);
+}
+.panel-head h2 { margin: 0 0 0 12px; font-size: 18px; line-height: 1.25; }
+.panel-body {
+  overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y;
+  padding: 6px 20px 24px; font-size: 15px; line-height: 1.55;
+  -webkit-user-select: text; user-select: text;
+}
+.panel-body strong { color: #bff8ee; }
+.panel-body a { color: var(--teal); }
+.panel-body ul { padding-left: 18px; }
+.panel-body li p { margin: 6px 0; }
+
+/* ===== Toast ===== */
+#toast {
+  position: fixed; z-index: 40; left: 50%; top: 18px; top: calc(18px + env(safe-area-inset-top, 0px));
+  max-width: 86%; padding: 10px 18px; border-radius: 999px; font-size: 14px; font-weight: 600; text-align: center;
+  background: rgba(8, 32, 32, .92); border: 1px solid var(--line); color: #fff;
+  -webkit-transform: translate(-50%, -90px); transform: translate(-50%, -90px);
+  -webkit-transition: -webkit-transform .4s cubic-bezier(.2, 1.4, .4, 1); transition: transform .4s cubic-bezier(.2, 1.4, .4, 1);
+  pointer-events: none;
+}
+#toast.show { -webkit-transform: translate(-50%, 0); transform: translate(-50%, 0); }
+
+/* nasconde l'interfaccia standard di MindAR */
+.mindar-ui-overlay { display: none !important; }
+
+</style>
+</head>
+<body>
+
+  <!-- Contenitore AR (fotocamera + 3D) -->
+  <div id="ar"></div>
+
+  <!-- Schermata di avvio / caricamento / errore -->
+  <div id="splash">
+    <div class="splash-box">
+      <div class="logo">PIACENZA <span>AR</span></div>
+      <div id="splash-msg">Avvio della fotocamera…</div>
+      <div class="loader" id="splash-loader"></div>
+      <button id="splash-btn" class="btn hidden" type="button">AVVIA</button>
+    </div>
+  </div>
+
+  <!-- Mirino di scansione -->
+  <div id="scanner" class="hidden">
+    <div class="frame">
+      <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+      <div class="laser"></div>
+    </div>
+    <p>Inquadra la cartina</p>
+  </div>
+
+  <!-- Etichetta sopra il modello 3D: numero | nome | i   + X -->
+  <div id="hud" class="hidden">
+    <div class="hud-pill glass">
+      <span class="hud-num" id="hud-num">1</span>
+      <span class="hud-name" id="hud-name"></span>
+      <button class="hud-info" id="hud-info" type="button" aria-label="Informazioni">i</button>
+    </div>
+    <button class="hud-close" id="hud-close" type="button" aria-label="Chiudi modello">&times;</button>
+  </div>
+
+  <!-- Pannello informazioni -->
+  <div id="panel" class="glass">
+    <div class="panel-grip"></div>
+    <div class="panel-head">
+      <span class="panel-num" id="panel-num">1</span>
+      <h2 id="panel-title"></h2>
+    </div>
+    <div class="panel-body" id="panel-body"></div>
+  </div>
+
+  <!-- Barra numeri stile "bounce" -->
+  <div id="dock" class="hidden">
+    <div id="bubble">
+      <div class="bubble-inner glass">
+        <div class="bubble-name" id="bubble-name"></div>
+        <button class="btn" id="bubble-btn" type="button">VEDI SULLA MAPPA</button>
+      </div>
+    </div>
+    <div class="bar glass">
+      <div class="lens"></div>
+      <div class="scroller" id="scroller"></div>
+      <div class="dot"></div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

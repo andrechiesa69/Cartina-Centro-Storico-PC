@@ -13,16 +13,19 @@
             tocca la mappa in AR e ti dirà le coordinate del punto toccato.
    scala  = (facoltativo) moltiplicatore di grandezza del singolo modello
    ruota  = (facoltativo) rotazione in gradi del modello sulla mappa
+   inclinazione = (facoltativo) inclinazione verso il telefono solo per quel modello
    ===================================================================== */
 
 window.CONFIG = {
   mappaImmagine: 'Piacenza_mappa_trasparente.png',
   mappaPixel: [2240, 1570],     // dimensioni originali della mappa (per "pos")
   targetMind: 'targets.mind',
-  larghezzaMappa: 1.5,          // larghezza mappa in AR (1 = larghezza della cartina stampata)
-  spostamentoMappa: [0, 0],     // sposta la mappa rispetto alla cartina [x, y]
+  larghezzaMappa: 1.031,        // larghezza mappa in AR (1 = larghezza della pagina inquadrata)
+  spostamentoMappa: [0.074, -0.014], // [x, y]: così combacia con la mappa stampata
   opacitaVelo: 0.5,             // velo nero sotto la mappa (0 = invisibile, 1 = nero pieno)
   grandezzaModelli: 0.24,       // ingombro dei modelli 3D rispetto alla mappa
+  inclinazioneModelli: 35,      // gradi: quanto i modelli si inclinano verso il telefono (0 = dritti)
+  tenutaDopoPerdita: 1.2,       // secondi in cui la mappa resta visibile se la cartina si perde un attimo
   zoomMin: 0.7,
   zoomMax: 4
 };

@@ -210,32 +210,40 @@ button { font-family: inherit; cursor: pointer; }
   position: fixed; left: 0; top: 0; z-index: 15; will-change: transform;
   -webkit-transform: translate(-9999px, 0); transform: translate(-9999px, 0);
 }
-.hud-pill {
-  position: relative; left: -50%;
-  display: -webkit-box; display: -webkit-flex; display: flex;
-  -webkit-box-align: center; -webkit-align-items: center; align-items: center;
-  padding: 5px; border-radius: 999px; white-space: nowrap;
+.hud-wrap {
+  position: relative; left: -50%; text-align: center; white-space: nowrap;
   -webkit-animation: popIn .5s cubic-bezier(.2, 1.5, .4, 1) both; animation: popIn .5s cubic-bezier(.2, 1.5, .4, 1) both;
 }
 @-webkit-keyframes popIn { from { opacity: 0; -webkit-transform: scale(.3) translateY(20px); } to { opacity: 1; -webkit-transform: none; } }
 @keyframes popIn { from { opacity: 0; transform: scale(.3) translateY(20px); } to { opacity: 1; transform: none; } }
-.hud-num, .hud-info, .panel-num {
+.hud-name {
+  display: table; margin: 0 auto 6px; padding: 4px 12px; border-radius: 999px;
+  font-size: 13px; font-weight: 700; max-width: 70vw; overflow: hidden; text-overflow: ellipsis;
+  background: rgba(8, 32, 32, .78); border: 1px solid var(--line); text-shadow: 0 1px 4px rgba(0,0,0,.6);
+}
+.hud-pill {
+  display: -webkit-inline-box; display: -webkit-inline-flex; display: inline-flex;
+  -webkit-box-align: center; -webkit-align-items: center; align-items: center;
+  padding: 5px; border-radius: 999px;
+}
+.hud-num, .hud-info, .panel-num, .hud-close {
   width: 34px; height: 34px; border-radius: 50%; text-align: center; line-height: 34px;
   font-weight: 800; font-size: 15px; color: #fff; -webkit-flex: 0 0 34px; flex: 0 0 34px;
 }
 .hud-num, .panel-num { background: linear-gradient(180deg, #3fe0c5, #13897a); box-shadow: 0 0 12px var(--teal-soft); }
-.hud-name { padding: 0 12px; font-size: 14px; font-weight: 700; max-width: 52vw; overflow: hidden; text-overflow: ellipsis; }
 .hud-info {
   border: 1.5px solid rgba(255, 255, 255, .85); background: rgba(255, 255, 255, .08);
   font-family: Georgia, "Times New Roman", serif; font-style: italic; font-size: 18px; padding: 0;
 }
 .hud-info.on { background: #fff; color: #0b3a36; }
+/* X rossa al centro */
 .hud-close {
-  position: absolute; top: -14px; right: 50%; margin-right: -14px;
-  width: 28px; height: 28px; border-radius: 50%; padding: 0; line-height: 25px;
-  border: 1px solid rgba(255, 255, 255, .6); background: rgba(10, 30, 30, .85); color: #fff; font-size: 20px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, .4);
+  margin: 0 12px; padding: 0; border: 1.5px solid rgba(255, 255, 255, .85);
+  background: linear-gradient(180deg, #ff5a52, #d32020); color: #fff;
+  font-size: 24px; line-height: 30px; font-weight: 400;
+  box-shadow: 0 0 12px rgba(255, 60, 50, .55);
 }
+.hud-close:active, .hud-info:active { -webkit-transform: scale(.9); transform: scale(.9); }
 
 /* ===== Pannello informazioni ===== */
 #panel {
@@ -304,14 +312,16 @@ button { font-family: inherit; cursor: pointer; }
     <p>Inquadra la cartina</p>
   </div>
 
-  <!-- Etichetta sopra il modello 3D: numero | nome | i   + X -->
+  <!-- Etichetta sopra il modello 3D: nome, poi  numero | X | i -->
   <div id="hud" class="hidden">
-    <div class="hud-pill glass">
-      <span class="hud-num" id="hud-num">1</span>
-      <span class="hud-name" id="hud-name"></span>
-      <button class="hud-info" id="hud-info" type="button" aria-label="Informazioni">i</button>
+    <div class="hud-wrap">
+      <div class="hud-name" id="hud-name"></div>
+      <div class="hud-pill glass">
+        <span class="hud-num" id="hud-num">1</span>
+        <button class="hud-close" id="hud-close" type="button" aria-label="Chiudi modello">&times;</button>
+        <button class="hud-info" id="hud-info" type="button" aria-label="Informazioni">i</button>
+      </div>
     </div>
-    <button class="hud-close" id="hud-close" type="button" aria-label="Chiudi modello">&times;</button>
   </div>
 
   <!-- Pannello informazioni -->

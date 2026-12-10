@@ -19,19 +19,15 @@
 window.CONFIG = {
   mappaImmagine: 'Piacenza_mappa_trasparente.png',
   mappaPixel: [2240, 1570],     // dimensioni originali della mappa (per "pos")
-  targetMind: 'targets.mind?v=6', // cambia il numero quando aggiorni il file
-  // targets.mind contiene QUATTRO target, una pagina alla volta (ogni pagina è piatta,
-  // quindi si aggancia meglio di tutta la doppia pagina, piegata al centro):
-  //   0-1 = pagina sinistra e destra ricavate dal PDF originale (nitide)
-  //   2-3 = pagina sinistra e destra ricavate dalla foto della brochure
-  // Basta riconoscerne uno. box = [x, y, larghezza, altezza] in pixel della foto
+  targetMind: 'targets.mind?v=7', // cambia il numero quando aggiorni il file
+  // targets.mind contiene DUE target: pagina sinistra e pagina destra, ricavati da
+  // fotogrammi reali della brochure stampata (colori e aspetto veri).
+  // Basta riconoscerne una. box = [x, y, larghezza, altezza] in pixel della foto
   // della doppia pagina (490 x 432), nello stesso ordine in cui sono in targets.mind.
   targetPixel: [490, 432],
   targets: [
-    { box: [0, 0, 240, 432] },   // pagina sinistra (PDF)
-    { box: [240, 0, 250, 432] }, // pagina destra (PDF)
-    { box: [0, 0, 240, 432] },   // pagina sinistra (foto)
-    { box: [240, 0, 250, 432] }  // pagina destra (foto)
+    { box: [0, 0, 240, 432] },   // pagina sinistra
+    { box: [240, 0, 250, 432] }  // pagina destra
   ],
   risoluzioneFotocamera: [1280, 720], // più dettagli = aggancio migliore (telefoni molto vecchi: [640, 480])
   larghezzaMappa: 1.031,        // larghezza mappa in AR (1 = larghezza della pagina inquadrata)
@@ -44,7 +40,8 @@ window.CONFIG = {
   stabilita: 1.5,               // 1 = normale, 2 = più ferma (ma segue un po' più lentamente)
   usaGiroscopio: true,          // usa il sensore di movimento del telefono per stabilizzare
   ritardoGiroscopio: 0.05,      // secondi: allinea il giroscopio al ritardo del video
-  scattiDaIgnorare: 4,          // fotogrammi "strani" consecutivi da ignorare prima di seguirli
+  scattiDaIgnorare: 4,
+  campioniMediana: 9,           // filtro anti-salti: più alto = più fermo ma più lento (5-15)          // fotogrammi "strani" consecutivi da ignorare prima di seguirli
   luceModelli: 1.0,             // luminosità dei modelli 3D (1 = normale, 1.3 = più chiari)
   zoomMin: 0.7,
   zoomMax: 4
